@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Mini Utility Hub - Abir Mahamud</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Segoe UI, sans-serif
+        }
+
+        body {
+            --bg1: #0f172a;
+            --bg2: #312e81;
+            --bg3: #7c3aed;
+            --text: #ffffff;
+            background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+            background-size: 300% 300%;
+            animation: bg 12s infinite alternate;
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        @keyframes bg {
+            from {
+                background-position: left
+            }
+
+            to {
+                background-position: right
+            }
+        }
+
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 22px;
+            justify-content: center;
+            align-items: center
+        }
+
+        .page.active {
+            display: flex;
+            animation: fade .6s
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(30px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .card {
+            width: min(95vw, 520px);
+            background: rgba(255, 255, 255, .12);
+            backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 28px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .35);
+        }
+
+        h1,
+        h2 {
+            text-align: center;
+            margin-bottom: 16px
+        }
+
+        p {
+            text-align: center;
+            opacity: .9
+        }
+
+        .logo {
+            font-size: 85px;
+            text-align: center;
+            animation: float 3s infinite
+        }
+
+        @keyframes float {
+            50% {
+                transform: translateY(-15px)
+            }
+        }
+
+        input,
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 16px;
+            margin-top: 12px;
+            font-size: 16px;
+        }
+
+        input {
+            background: rgba(255, 255, 255, .18);
+            color: #fff
+        }
+
+        input::placeholder {
+            color: #ddd
+        }
+
+        /* ================= BUTTON ANIMATION ADDED ================= */
+        button {
+            background: linear-gradient(90deg, #8b5cf6, #3b82f6);
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.25s ease;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        button::after {
+            content: "";
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.25);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            border-radius: 50%;
+            opacity: 0;
+            transition: transform 0.4s ease, opacity 0.6s ease;
+        }
+
+        button:active::after {
+            transform: translate(-50%, -50%) scale(2.5);
+            opacity: 1;
+        }
+
+        /* ====================================================== */
+
+        .result,
+        .special {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, .12);
+            text-align: center
+        }
+
+        .clock {
+            font-size: 40px;
+            font-weight: bold;
+            text-align: center
+        }
+
+        .footer-app {
+            margin-top: 22px;
+            text-align: center;
+            opacity: .85;
+            font-size: 14px;
+        }
+
+        body.light {
+            --bg1: #dbeafe;
+            --bg2: #e0e7ff;
+            --bg3: #f8fafc;
+            --text: #111827;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            width: auto !important;
+            padding: 12px 16px;
+            z-index: 999;
+            border-radius: 20px;
+        }
+
+        .home-btn {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            width: auto !important;
+            padding: 12px 18px;
+            border-radius: 20px;
+            z-index: 999;
+        }
+
+        .menu-btn {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            width: auto !important;
+            padding: 12px 16px;
+            z-index: 1001;
+            border-radius: 18px;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            left: -260px;
+            width: 240px;
+            height: 100%;
+            background: rgba(15, 23, 42, .92);
+            padding: 80px 15px 20px;
+            transition: .35s;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .drawer.open {
+            left: 0
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        .drawer.open {
+            left: 0;
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .calc-grid button {
+            margin-top: 0;
+        }
+
+        #display {
+            font-size: 22px;
+            text-align: right;
+        }
+
+        /* Calendar */
+        #calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .day-name,
+        .day {
+            padding: 12px;
+            text-align: center;
+            border-radius: 12px;
+        }
+
+        .day-name {
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .day {
+            background: rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .day:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.05);
+        }
+
+        .today {
+            background: #3b82f6 !important;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 600px) {
+
+            .day-name,
+            .day {
+                padding: 8px;
+                font-size: 12px;
+            }
+
+            #monthYear {
+                font-size: 18px;
+            }
+        }
+
+        /* Loading Animation */
+        .logo {
+            animation: float 3s infinite,
+                glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px #fff;
+            }
+
+            to {
+                text-shadow:
+                    0 0 20px #8b5cf6,
+                    0 0 40px #3b82f6;
+            }
+        }
+
+        /* Animated particles */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            left: 0;
+            top: 0;
+            pointer-events: none;
+        }
+
+        .particles span {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            opacity: .6;
+            animation: move 15s linear infinite;
+        }
+
+        @keyframes move {
+            from {
+                transform: translateY(100vh);
+            }
+
+            to {
+                transform: translateY(-100px);
+            }
+        }
+    </style>
+    </style>
+</head>
+
+<body>
+
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 / ☀️</button>
+    <button class="home-btn" onclick="showPage('home')">🏠 Home</button>
+    <button class="menu-btn" onclick="toggleDrawer()">☰ Menu</button>
+
+    <div id="drawer" class="drawer">
+        <button onclick="go('notesPage')">📝 Notes</button>
+        <button onclick="go('home')">🏠 Home</button>
+        <button onclick="go('age')">🎂 Age Calculator</button>
+        <button onclick="go('clockPage')">🕒 Digital Clock</button>
+        <button onclick="go('calendarPage')">📅 Calendar</button>
+        <button onclick="go('reminderPage')">🔔 Reminder</button>
+        <button onclick="go('calcPage')">➕ Calculator</button>
+        <button onclick="go('musicPage')">🎵 Music Player</button>
+        <button onclick="go('themesPage')">🎨 Themes</button>
+        <button onclick="go('stopwatchPage')">⏱️ Stopwatch</button>
+        <button onclick="go('timerPage')">⏳ Countdown Timer</button>
+        <button onclick="go('bmiPage')">⚖️ BMI Calculator</button>
+    </div>
+
+    <!-- (REST OF YOUR HTML EXACT SAME - NO CHANGE) -->
+    <section id="welcomePage" class="page active">
+        <div class="particles"></div>
+
+        <div class="card">
+            <div class="logo">✨</div>
+
+            <h1>Phonex</h1>
+
+            <div id="welcomeClock" class="clock" style="font-size:28px;margin-top:20px;">
+            </div>
+
+            <button onclick="showPage('loginPage')">
+                Explore 🚀
+            </button>
+
+            <div class="footer-app">
+                This App Made by
+                <b>Abir Mahamud ❤️</b>
+            </div>
+        </div>
+    </section>>
+
+    <section id="loginPage" class="page">
+        <div class="card">
+            <div class="logo">🔐</div>
+
+            <h1>Login</h1>
+
+            <input id="username" placeholder="Enter your name">
+
+            <input id="password" type="password" placeholder="Enter password">
+
+            <button onclick="login()">
+                Login 🚀
+            </button>
+
+            <div id="loginResult" class="result" style="display:none">
+            </div>
+        </div>
+    </section>
+    <!-- NOTES PAGE -->
+    <section id="notesPage" class="page">
+        <div class="card">
+            <h2>📝 Smart Notes</h2>
+
+            <!-- INPUT -->
+            <input id="noteInput" placeholder="Write your note...">
+
+            <select id="noteCategory">
+                <option value="General">General</option>
+                <option value="Study">Study</option>
+                <option value="Work">Work</option>
+                <option value="Personal">Personal</option>
+            </select>
+
+            <button onclick="addNote()">Add Note</button>
+
+            <!-- SEARCH -->
+            <input id="searchInput" placeholder="🔍 Search notes..." oninput="renderNotes()">
+
+            <!-- FILTER -->
+            <select id="filterCategory" onchange="renderNotes()">
+                <option value="All">All</option>
+                <option value="General">General</option>
+                <option value="Study">Study</option>
+                <option value="Work">Work</option>
+                <option value="Personal">Personal</option>
+            </select>
+
+            <!-- NOTES LIST -->
+            <div id="notesList" style="margin-top:15px;"></div>
+        </div>
+    </section>
+    <section id="home" class="page">
+        <div class="card">
+            <div class="logo">✨</div>
+            <h1>Mini Utility Hub</h1>
+            <p>"A personal productivity hub crafted with passion by Abir Mahamud."</p>
+            <button onclick="showPage('age')">Enter App 🚀</button>
+            <div class="footer-app">This App Made by <b>Abir Mahamud ❤️</b></div>
+        </div>
+    </section>
+
+    <section id="age" class="page">
+        <div class="card">
+            <h2>🎂 Age Calculator</h2>
+            <input id="name" placeholder="Enter your name">
+            <input id="birthDate" type="date">
+            <button onclick="calcAge()">Calculate Age</button>
+            <div id="ageResult" class="result" style="display:none"></div>
+        </div>
+    </section>
+    <section id="stopwatchPage" class="page">
+        <div class="card">
+            <h2>⏱️ Stopwatch</h2>
+            <div class="clock" id="stopwatch">00:00:00</div>
+
+            <button onclick="startStopwatch()">Start</button>
+            <button onclick="pauseStopwatch()">Pause</button>
+            <button onclick="resetStopwatch()">Reset</button>
+        </div>
+    </section>
+
+    <section id="timerPage" class="page">
+        <div class="card">
+            <h2>⏳ Countdown Timer</h2>
+
+            <input id="timerMinutes" type="number" placeholder="Minutes">
+
+            <div class="clock" id="timerDisplay">00:00</div>
+
+            <button onclick="startTimer()">Start</button>
+            <button onclick="resetTimer()">Reset</button>
+        </div>
+    </section>
+
+    <section id="bmiPage" class="page">
+        <div class="card">
+            <h2>⚖️ BMI Calculator</h2>
+
+            <input id="height" type="number" placeholder="Height (cm)">
+            <input id="weight" type="number" placeholder="Weight (kg)">
+
+            <button onclick="calcBMI()">Calculate BMI</button>
+
+            <div id="bmiResult" class="result" style="display:none"></div>
+        </div>
+    </section>
+
+    <section id="clockPage" class="page">
+        <div class="card">
+            <h2>🕒 Digital Clock</h2>
+            <div class="clock" id="clock"></div>
+            <div class="result" id="today"></div>
+        </div>
+    </section>
+
+    <section id="calendarPage" class="page">
+        <div class="card">
+            <h2>📅 Calendar</h2>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+                <button onclick="changeMonth(-1)" style="width:auto;padding:10px 20px;">◀</button>
+
+                <h3 id="monthYear"></h3>
+
+                <button onclick="changeMonth(1)" style="width:auto;padding:10px 20px;">▶</button>
+            </div>
+
+            <div id="calendar"></div>
+
+            <div id="selectedDate" class="result" style="display:none;margin-top:15px;">
+            </div>
+        </div>
+    </section>
+
+    <section id="reminderPage" class="page">
+        <div class="card">
+            <h2>🔔 Reminder</h2>
+
+            <input id="rem" placeholder="Write your reminder">
+            <button onclick="saveReminder()">
+                Save Reminder
+            </button>
+
+            <div id="saved" class="result" style="display:none">
+            </div>
+
+            <button onclick="deleteReminder()" style="margin-top:10px;">
+                🗑 Delete Reminder
+            </button>
+        </div>
+    </section>
+
+    <section id="calcPage" class="page">
+        <div class="card">
+            <h2>🧮 Scientific Calculator</h2>
+
+            <input id="display" placeholder="0" readonly>
+
+            <div class="calc-grid">
+                <button onclick="add('(')">(</button>
+                <button onclick="add(')')">)</button>
+                <button onclick="add('[')">[</button>
+                <button onclick="add(']')">]</button>
+                <button onclick="add('{')">{</button>
+                <button onclick="add('}')">}</button>
+
+                <button onclick="add('7')">7</button>
+                <button onclick="add('8')">8</button>
+                <button onclick="add('9')">9</button>
+                <button onclick="add('/')">÷</button>
+
+                <button onclick="add('4')">4</button>
+                <button onclick="add('5')">5</button>
+                <button onclick="add('6')">6</button>
+                <button onclick="add('*')">×</button>
+
+                <button onclick="add('1')">1</button>
+                <button onclick="add('2')">2</button>
+                <button onclick="add('3')">3</button>
+                <button onclick="add('-')">−</button>
+
+                <button onclick="add('0')">0</button>
+                <button onclick="add('.')">.</button>
+                <button onclick="calculate()">=</button>
+                <button onclick="add('+')">+</button>
+
+                <button onclick="sqrt()">√</button>
+                <button onclick="square()">x²</button>
+                <button onclick="cube()">x³</button>
+                <button onclick="percent()">%</button>
+
+                <button onclick="add('sin(')">sin</button>
+                <button onclick="add('cos(')">cos</button>
+                <button onclick="add('tan(')">tan</button>
+                <button onclick="add('Math.log10(')">log</button>
+
+                <button onclick="add('Math.PI')">π</button>
+                <button onclick="add('Math.E')">e</button>
+                <button onclick="clearDisplay()">C</button>
+                <button onclick="backspace()">⌫</button>
+
+            </div>
+    </section>
+
+    <section id="musicPage" class="page">
+        <div class="card">
+            <h2>🎵 Music Player</h2>
+            <input id="musicFile" type="file" accept="audio/*">
+            <audio id="player" controls style="width:100%;margin-top:16px;"></audio>
+        </div>
+    </section>
+
+    <section id="themesPage" class="page">
+        <div class="card">
+            <h2>🌙 Themes</h2>
+            <button onclick="setTheme('galaxy')">Galaxy</button>
+            <button onclick="setTheme('ocean')">Ocean</button>
+            <button onclick="setTheme('neon')">Neon</button>
+            <button onclick="setTheme('light')">Light</button>
+        </div>
+    </section>
+
+    <script>
+        function login() {
+            const user = document.getElementById("username").value;
+            const pass = document.getElementById("password").value;
+
+            const correctName = "shabir";
+            const correctPassword = "282726";
+
+            if (user === correctName && pass === correctPassword) {
+                showPage("home");
+            } else {
+                alert("Wrong Name or Password!");
+            }
+        }
+
+        // ================= Stopwatch =================
+
+        let swSec = 0;
+        let swMin = 0;
+        let swHr = 0;
+        let swInterval;
+
+        function updateStopwatch() {
+            swSec++;
+
+            if (swSec === 60) {
+                swSec = 0;
+                swMin++;
+            }
+
+            if (swMin === 60) {
+                swMin = 0;
+                swHr++;
+            }
+
+            document.getElementById("stopwatch").textContent =
+                String(swHr).padStart(2, '0') + ":" +
+                String(swMin).padStart(2, '0') + ":" +
+                String(swSec).padStart(2, '0');
+        }
+
+        function startStopwatch() {
+            clearInterval(swInterval);
+            swInterval = setInterval(updateStopwatch, 1000);
+        }
+
+        function pauseStopwatch() {
+            clearInterval(swInterval);
+        }
+
+        function resetStopwatch() {
+            clearInterval(swInterval);
+
+            swSec = 0;
+            swMin = 0;
+            swHr = 0;
+
+            document.getElementById("stopwatch").textContent =
+                "00:00:00";
+        }
+
+        // ================= Countdown Timer =================
+
+        let timerInterval;
+
+        function startTimer() {
+            clearInterval(timerInterval);
+
+            let minutes =
+                Number(document.getElementById("timerMinutes").value);
+
+            let seconds = minutes * 60;
+
+            if (seconds <= 0) return;
+
+            timerInterval = setInterval(() => {
+                let m = Math.floor(seconds / 60);
+                let s = seconds % 60;
+
+                document.getElementById("timerDisplay")
+                    .textContent =
+                    String(m).padStart(2, '0') + ":" +
+                    String(s).padStart(2, '0');
+
+                seconds--;
+
+                if (seconds < 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById("timerDisplay")
+                        .textContent = "00:00";
+                    alert("⏰ Time's Up!");
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+
+            document.getElementById("timerDisplay")
+                .textContent = "00:00";
+
+            document.getElementById("timerMinutes").value = "";
+        }
+
+        // ================= BMI Calculator =================
+
+        function calcBMI() {
+            const h =
+                Number(document.getElementById("height").value);
+
+            const w =
+                Number(document.getElementById("weight").value);
+
+            if (!h || !w) {
+                alert("Fill all");
+                return;
+            }
+
+            const bmi =
+                w / ((h / 100) * (h / 100));
+
+            let status = "";
+
+            if (bmi < 18.5)
+                status = "Underweight";
+
+            else if (bmi < 25)
+                status = "Normal Weight";
+
+            else if (bmi < 30)
+                status = "Overweight";
+
+            else
+                status = "Obese";
+
+            const box =
+                document.getElementById("bmiResult");
+
+            box.style.display = "block";
+
+            box.innerHTML =
+                `BMI: ${bmi.toFixed(1)}<br>${status}`;
+        }
+        function showPage(id) {
+            document.querySelectorAll('.page')
+                .forEach(p => p.classList.remove('active'));
+
+            document.getElementById(id)
+                .classList.add('active');
+
+            const homeBtn =
+                document.querySelector('.home-btn');
+
+            const menuBtn =
+                document.querySelector('.menu-btn');
+
+            if (id === "welcomePage" || id === "loginPage") {
+                homeBtn.style.display = "none";
+                menuBtn.style.display = "none";
+            } else {
+                homeBtn.style.display = "block";
+                menuBtn.style.display = "block";
+            }
+        }
+
+        function calcAge() {
+            const n = document.getElementById("name").value;
+            const dob = document.getElementById("birthDate").value;
+
+            if (!n || !dob) {
+                alert("Fill all");
+                return;
+            }
+
+            const birth = new Date(dob);
+            const now = new Date();
+
+            let years = now.getFullYear() - birth.getFullYear();
+            let months = now.getMonth() - birth.getMonth();
+            let days = now.getDate() - birth.getDate();
+
+            if (days < 0) {
+                months--;
+                const prevMonth = new Date(
+                    now.getFullYear(),
+                    now.getMonth(),
+                    0
+                );
+                days += prevMonth.getDate();
+            }
+
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            const diff = now - birth;
+
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor(diff / (1000 * 60));
+            const seconds = Math.floor(diff / 1000);
+
+            const box = document.getElementById("ageResult");
+            box.style.display = "block";
+
+            box.innerHTML = `
+        🎉 Hello <b>${n}</b><br><br>
+        📅 ${years} Years ${months} Months ${days} Days<br>
+        ⏰ ${hours.toLocaleString()} Hours<br>
+        🕒 ${minutes.toLocaleString()} Minutes<br>
+        ⏱️ ${seconds.toLocaleString()} Seconds
+    `;
+        }
+
+        function saveReminder() {
+            const rem =
+                document.getElementById("rem").value;
+
+            if (!rem) {
+                alert("Write a reminder first!");
+                return;
+            }
+
+            localStorage.setItem("reminder", rem);
+
+            const box =
+                document.getElementById("saved");
+
+            box.style.display = "block";
+            box.innerHTML = "🔔 " + rem;
+        }
+        function deleteReminder() {
+            localStorage.removeItem("reminder");
+
+            const box =
+                document.getElementById("saved");
+
+            box.style.display = "none";
+
+            document.getElementById("rem").value = "";
+
+            alert("Reminder Deleted!");
+        }
+        window.onload = function () {
+            const rem = localStorage.getItem("reminder");
+
+            if (rem) {
+                const box = document.getElementById("saved");
+                box.style.display = "block";
+                box.innerHTML = "🔔 " + rem;
+            }
+        };
+
+        function calc(op) {
+            const x = Number(document.getElementById("a").value);
+            const y = Number(document.getElementById("b").value);
+
+            let r;
+            if (op === '+') r = x + y;
+            if (op === '-') r = x - y;
+            if (op === '*') r = x * y;
+            if (op === '/') r = y ? x / y : "error";
+
+            const ans = document.getElementById("ans");
+            ans.style.display = "block";
+            ans.innerHTML = r;
+        }
+
+        function tick() {
+            document.getElementById("clock").textContent = new Date().toLocaleTimeString();
+            document.getElementById("today").textContent = new Date().toDateString();
+        }
+        setInterval(tick, 1000); tick();
+
+        function toggleTheme() {
+            document.body.classList.toggle("light");
+        }
+
+        function toggleDrawer() {
+            document.getElementById("drawer").classList.toggle("open");
+        }
+
+        function go(id) {
+            showPage(id);
+            toggleDrawer();
+        }
+
+        function setTheme(t) {
+            const themes = {
+                galaxy: 'linear-gradient(135deg,#0f172a,#312e81,#7c3aed)',
+                ocean: 'linear-gradient(135deg,#082f49,#0ea5e9,#38bdf8)',
+                neon: 'linear-gradient(135deg,#000,#111827,#22c55e)',
+                light: 'linear-gradient(135deg,#dbeafe,#e0e7ff,#f8fafc)'
+            };
+            document.body.style.background = themes[t];
+            document.body.style.color = (t === 'light') ? '#111827' : '#fff';
+        }
+
+        document.getElementById("musicFile").onchange = (e) => {
+
+            const player = document.getElementById("player");
+            player.src = URL.createObjectURL(e.target.files[0]);
+            player.play();
+        }
+        showPage('welcomePage');
+        function add(value) {
+            document.getElementById("display").value += value;
+        }
+
+        function calculate() {
+            try {
+                let result = eval(document.getElementById("display").value);
+                document.getElementById("display").value = result;
+            } catch {
+                document.getElementById("display").value = "Error";
+            }
+        }
+
+        function clearDisplay() {
+            document.getElementById("display").value = "";
+        }
+
+        function backspace() {
+            let display = document.getElementById("display");
+            display.value = display.value.slice(0, -1);
+        }
+
+        function sqrt() {
+            let display = document.getElementById("display");
+            display.value = Math.sqrt(eval(display.value));
+        }
+
+        function square() {
+            let display = document.getElementById("display");
+            display.value = Math.pow(eval(display.value), 2);
+        }
+
+        function cube() {
+            let display = document.getElementById("display");
+            display.value = Math.pow(eval(display.value), 3);
+        }
+
+        function percent() {
+            let display = document.getElementById("display");
+            display.value = eval(display.value) / 100;
+        }
+        function add(value) {
+            document.getElementById("display").value += value;
+        }
+
+        function clearDisplay() {
+            document.getElementById("display").value = "";
+        }
+
+        function backspace() {
+            let d = document.getElementById("display");
+            d.value = d.value.slice(0, -1);
+        }
+
+        function sqrt() {
+            let d = document.getElementById("display");
+            d.value = Math.sqrt(Number(d.value));
+        }
+
+        function square() {
+            let d = document.getElementById("display");
+            d.value = Math.pow(Number(d.value), 2);
+        }
+
+        function cube() {
+            let d = document.getElementById("display");
+            d.value = Math.pow(Number(d.value), 3);
+        }
+
+        function percent() {
+            let d = document.getElementById("display");
+            d.value = Number(d.value) / 100;
+        }
+
+        function calculate() {
+            try {
+                let exp =
+                    document.getElementById("display").value;
+
+                exp = exp.replace(/sin\((.*?)\)/g,
+                    (_, x) => Math.sin(x * Math.PI / 180));
+
+                exp = exp.replace(/cos\((.*?)\)/g,
+                    (_, x) => Math.cos(x * Math.PI / 180));
+
+                exp = exp.replace(/tan\((.*?)\)/g,
+                    (_, x) => Math.tan(x * Math.PI / 180));
+
+                exp = exp.replace(/log\((.*?)\)/g,
+                    (_, x) => Math.log10(x));
+
+                document.getElementById("display").value =
+                    eval(exp);
+            }
+            catch {
+                document.getElementById("display").value =
+                    "Error";
+            }
+        }
+        let currentDate = new Date();
+
+        function renderCalendar() {
+            const calendar =
+                document.getElementById("calendar");
+
+            const monthYear =
+                document.getElementById("monthYear");
+
+            calendar.innerHTML = "";
+
+            const month =
+                currentDate.getMonth();
+
+            const year =
+                currentDate.getFullYear();
+
+            monthYear.textContent =
+                currentDate.toLocaleString("default", {
+                    month: "long",
+                    year: "numeric"
+                });
+
+            const firstDay =
+                new Date(year, month, 1).getDay();
+
+            const daysInMonth =
+                new Date(year, month + 1, 0).getDate();
+
+            const dayNames =
+                ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+            dayNames.forEach(day => {
+                const div = document.createElement("div");
+                div.className = "day-name";
+                div.textContent = day;
+                calendar.appendChild(div);
+            });
+
+            for (let i = 0; i < firstDay; i++) {
+                const empty =
+                    document.createElement("div");
+                calendar.appendChild(empty);
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const div =
+                    document.createElement("div");
+
+                div.className = "day";
+                div.textContent = d;
+
+                const today = new Date();
+
+                if (
+                    d === today.getDate() &&
+                    month === today.getMonth() &&
+                    year === today.getFullYear()
+                ) {
+                    div.classList.add("today");
+                }
+
+                div.onclick = function () {
+                    const box =
+                        document.getElementById("selectedDate");
+
+                    box.style.display = "block";
+
+                    box.innerHTML =
+                        `📅 Selected Date:<br>
+                ${d} ${currentDate.toLocaleString(
+                            "default",
+                            { month: "long" }
+                        )} ${year}`;
+                };
+
+                calendar.appendChild(div);
+            }
+        }
+
+        function changeMonth(step) {
+            currentDate.setMonth(
+                currentDate.getMonth() + step
+            );
+            renderCalendar();
+        }
+
+        renderCalendar();
+        setInterval(() => {
+            const data =
+                localStorage.getItem("reminder");
+
+            if (!data) return;
+
+            const reminder = JSON.parse(data);
+
+            const now = new Date();
+
+            const currentDate =
+                now.toISOString().split("T")[0];
+
+            const currentTime =
+                now.getHours().toString().padStart(2, "0")
+                + ":" +
+                now.getMinutes().toString().padStart(2, "0");
+
+            if (
+                reminder.date === currentDate &&
+                reminder.time === currentTime
+            ) {
+                alert(
+                    "🔔 Reminder:\n" +
+                    reminder.text
+                );
+
+                localStorage.removeItem("reminder");
+            }
+        }, 1000);
+        // Welcome Clock
+        function updateWelcomeClock() {
+            document.getElementById(
+                "welcomeClock"
+            ).innerHTML =
+                new Date().toLocaleTimeString();
+        }
+
+        setInterval(updateWelcomeClock, 1000);
+        updateWelcomeClock();
+
+        // Create particles
+        const particles =
+            document.querySelector(".particles");
+
+        for (let i = 0; i < 40; i++) {
+            const p =
+                document.createElement("span");
+
+            p.style.left =
+                Math.random() * 100 + "%";
+
+            p.style.animationDuration =
+                (8 + Math.random() * 10) + "s";
+
+            p.style.opacity =
+                Math.random();
+
+            particles.appendChild(p);
+        }
+        // ================= NOTES STORAGE =================
+        let notes;
+
+        try {
+            notes = JSON.parse(localStorage.getItem("notes")) || [];
+        } catch {
+            notes = [];
+        }
+
+        // ================= SAVE =================
+        function saveNotes() {
+            localStorage.setItem("notes", JSON.stringify(notes));
+        }
+
+        // ================= ADD NOTE =================
+        function addNote() {
+            const text = document.getElementById("noteInput").value.trim();
+            const category =
+                document.getElementById("noteCategory")?.value || "General";
+
+            if (!text) {
+                alert("Write something!");
+                return;
+            }
+
+            notes.unshift({
+                id: Date.now(),
+                text,
+                category,
+                time: new Date().toLocaleString()
+            });
+
+            document.getElementById("noteInput").value = "";
+
+            saveNotes();
+            renderNotes();
+        }
+
+        // ================= DELETE =================
+        function deleteNote(id) {
+            if (!confirm("Delete this note?")) return;
+
+            notes = notes.filter(note => note.id !== id);
+
+            saveNotes();
+            renderNotes();
+        }
+
+        // ================= EDIT =================
+        function editNote(id) {
+            const note = notes.find(n => n.id === id);
+
+            if (!note) return;
+
+            const newText = prompt(
+                "Edit your note:",
+                note.text
+            );
+
+            if (newText === null) return;
+
+            if (newText.trim() === "") {
+                alert("Note cannot be empty.");
+                return;
+            }
+
+            note.text = newText.trim();
+            note.time = new Date().toLocaleString();
+
+            saveNotes();
+            renderNotes();
+        }
+
+        // ================= RENDER =================
+        function renderNotes() {
+            const list = document.getElementById("notesList");
+            if (!list) return;
+
+            const search =
+                document.getElementById("searchInput")
+                    ?.value.toLowerCase() || "";
+
+            const filter =
+                document.getElementById("filterCategory")
+                    ?.value || "All";
+
+            list.innerHTML = "";
+
+            const filtered = notes.filter(note => {
+                const matchSearch =
+                    note.text.toLowerCase().includes(search);
+
+                const matchCategory =
+                    filter === "All" ||
+                    note.category === filter;
+
+                return matchSearch && matchCategory;
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = `
+            <div class="result">
+                No notes found 😕
+            </div>
+        `;
+                return;
+            }
+
+            filtered.forEach(note => {
+                list.innerHTML += `
+            <div style="
+                background:rgba(255,255,255,.12);
+                padding:15px;
+                margin-top:12px;
+                border-radius:18px;
+            ">
+
+                <b>🏷 ${note.category}</b><br><br>
+
+                <div style="
+                    white-space:pre-wrap;
+                    margin-bottom:10px;
+                ">
+                    ${note.text}
+                </div>
+
+                <small>🕒 ${note.time}</small>
+                <br><br>
+
+                <button
+                    onclick="editNote(${note.id})">
+                    ✏ Edit
+                </button>
+
+                <button
+                    onclick="deleteNote(${note.id})">
+                    🗑 Delete
+                </button>
+            </div>
+        `;
+            });
+        }
+
+        // ================= LOAD =================
+        window.addEventListener("load", renderNotes);
+    </script>
+
+</body>
+
+</html>
